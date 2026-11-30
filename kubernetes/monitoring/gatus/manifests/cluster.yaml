@@ -21,7 +21,7 @@ spec:
       backups.kalexlab.xyz/use: "true"
   instances: 1
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   storage:
     storageClass: longhorn
     size: 50Gi
@@ -31,5 +31,5 @@ spec:
       parameters:
         barmanObjectName: gatus
         # renovate-major: depName=ghcr.io/cloudnative-pg/postgresql
-        serverName: cluster-v18
+        serverName: cluster-v19
   enablePDB: false
