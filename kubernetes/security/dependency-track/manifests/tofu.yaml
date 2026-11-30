@@ -4,8 +4,6 @@ kind: Terraform
 metadata:
   name: dependency-track
 spec:
-  # TODO: drop after state migration, then set approvePlan: auto
-  suspend: true
   interval: 1h
   path: ./kubernetes/security/dependency-track/tofu
   sourceRef:
