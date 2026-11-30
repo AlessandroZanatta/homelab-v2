@@ -13,7 +13,7 @@ spec:
     - inputName: DS_PROMETHEUS
       datasourceName: Prometheus
   # renovate: depName="Dashboard - Kubernetes / Views / Global"
-  url: "https://grafana.com/api/dashboards/15757/revisions/43/download"
+  url: "https://grafana.com/api/dashboards/15757/revisions/46/download"
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
