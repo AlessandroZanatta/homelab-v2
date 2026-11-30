@@ -1,0 +1,72 @@
+---
+# OpenTofu state in s3://tofu/dependency-track/
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Identity
+metadata:
+  name: tofu
+spec:
+  seaweedRef:
+    name: objects
+    namespace: objects
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Credentials
+metadata:
+  name: tofu
+spec:
+  seaweedRef:
+    name: objects
+    namespace: objects
+  identityRef:
+    name: tofu
+  secretRef:
+    name: tofu-s3-credentials
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Policy
+metadata:
+  name: tofu
+spec:
+  seaweedRef:
+    name: objects
+    namespace: objects
+  policyDocument: |
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:ListBucket"
+          ],
+          "Resource": [
+            "arn:aws:s3:::tofu"
+          ]
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject"
+          ],
+          "Resource": [
+            "arn:aws:s3:::tofu/dependency-track/*"
+          ]
+        }
+      ]
+    }
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3PolicyBinding
+metadata:
+  name: tofu
+spec:
+  seaweedRef:
+    name: objects
+    namespace: objects
+  policyRef:
+    name: tofu
+  subjects:
+    - kind: S3Identity
+      name: tofu

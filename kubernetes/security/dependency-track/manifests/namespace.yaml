@@ -5,3 +5,4 @@ metadata:
   name: dependency-track
   labels:
     backups.kalexlab.xyz/use: "true"
+    obj.kalexlab.xyz/use: "true"

@@ -46,6 +46,33 @@ configs:
         clusters:
           - "*"
 
+    # tofu-controller, no built-in health check
+    resource.customizations.health.infra.contrib.fluxcd.io_Terraform: |
+      hs = {}
+      if obj.spec.suspend then
+        hs.status = "Suspended"
+        hs.message = "Suspended"
+        return hs
+      end
+      if obj.status ~= nil and obj.status.conditions ~= nil then
+        for _, c in ipairs(obj.status.conditions) do
+          if c.type == "Ready" then
+            if c.status == "True" then
+              hs.status = "Healthy"
+            elseif c.status == "False" then
+              hs.status = "Degraded"
+            else
+              hs.status = "Progressing"
+            end
+            hs.message = c.message
+            return hs
+          end
+        end
+      end
+      hs.status = "Progressing"
+      hs.message = "Waiting for Ready condition"
+      return hs
+
 ## Dex
 dex:
   ## Probes for Dex server

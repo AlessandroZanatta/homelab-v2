@@ -144,6 +144,26 @@ spec:
             - port: "443"
               protocol: TCP
 ---
+# tofu-controller runner, base rules in the tofu-runner CCNP
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tofu-runner
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/created-by: tofu-controller
+      app.kubernetes.io/name: tf-runner
+  egress:
+    - toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+          serverNames:
+            - dtrack.kalexlab.xyz
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

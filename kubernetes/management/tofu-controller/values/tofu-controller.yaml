@@ -1,0 +1,53 @@
+---
+# -- If `true`, enable cross-namespace references for controller and branch-planner
+allowCrossNamespaceRefs: true
+
+# -- Argument for `--events-addr` (Controller). The event address, default to the address of the Notification Controller
+eventsAddress: ""
+
+awsPackage:
+  install: false
+
+runner:
+  serviceAccount:
+    create: true
+    # -- List of namespaces that the runner may run within (in addition to namespace of the controller itself)
+    allowedNamespaces:
+      - dependency-track
+      - authentik
+      - backups
+    # -- If `true`, bind `tf-runner-role` to the runner service account with a RoleBinding in each allowed namespace
+    # instead of one ClusterRoleBinding, so a runner can only access Secrets, ConfigMaps and Leases in its own namespace.
+    # A Terraform resource whose `cliConfigSecretRef` points to a Secret in another namespace will fail to reconcile.
+    namespacedRoleBindings: true
+
+# -- Resource limits and requests
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    cpu: null
+    memory: 256Mi
+
+# -- Pod-level security context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65535
+  runAsGroup: 65535
+  fsGroup: 65535
+  fsGroupChangePolicy: "OnRootMismatch"
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- Container-level security context
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: null
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault

@@ -1,0 +1,37 @@
+---
+multitenancy:
+  # -- Implement the patches for Multi-tenancy lockdown.
+  # See https://fluxcd.io/docs/installation/#multi-tenancy-lockdown
+  enabled: true
+  # -- Both kustomize-controller and helm-controller service accounts run privileged
+  # with cluster-admin ClusterRoleBinding. Disable if you want to run them with a
+  # minimum set of permissions.
+  privileged: false
+
+rbac:
+  # -- Grant the Kubernetes view, edit and admin roles access to Flux custom resources
+  createAggregation: false
+
+policies:
+  create: false
+
+helmController:
+  create: false
+imageAutomationController:
+  create: false
+imageReflectionController:
+  create: false
+kustomizeController:
+  create: false
+notificationController:
+  create: false
+
+sourceController:
+  create: true
+  # TODO
+  # resources:
+  #   limits:
+  #     memory: 256Mi
+  #   requests:
+  #     cpu: 10m
+  #     memory: 64Mi

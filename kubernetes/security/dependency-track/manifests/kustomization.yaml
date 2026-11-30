@@ -8,3 +8,5 @@ resources:
   - secrets.sops.yaml
   - cluster.yaml
   - ingress.yaml
+  - tofu-iam.yaml
+  - tofu.yaml

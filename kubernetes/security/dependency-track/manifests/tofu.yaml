@@ -1,0 +1,41 @@
+---
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: dependency-track
+spec:
+  # TODO: drop after state migration, then set approvePlan: auto
+  suspend: true
+  interval: 1h
+  path: ./kubernetes/security/dependency-track/tofu
+  sourceRef:
+    kind: GitRepository
+    name: homelab
+    namespace: tofu-controller
+  backendConfig:
+    disable: true
+  varsFrom:
+    - kind: Secret
+      name: dependency-track-tofu-secrets
+  runnerPodTemplate:
+    metadata:
+      labels:
+        obj.kalexlab.xyz/use: "true"
+    spec:
+      env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: tofu-s3-credentials
+              key: accessKey
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tofu-s3-credentials
+              key: secretKey
+      resources:
+        limits:
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 128Mi

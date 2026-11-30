@@ -1,0 +1,67 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: tofu-controller
+
+helmGlobals:
+  chartHome: ../../../.charts
+
+helmCharts:
+  # Only source-controller, tofu-controller needs it for GitRepository
+  - name: flux2
+    repo: https://fluxcd-community.github.io/helm-charts
+    version: 2.20.0
+    releaseName: flux
+    namespace: tofu-controller
+    valuesFile: values/flux2.yaml
+  - name: tofu-controller
+    repo: https://flux-iac.github.io/tofu-controller
+    version: 0.17.0
+    releaseName: tofu-controller
+    namespace: tofu-controller
+    includeCRDs: true
+    valuesFile: values/tofu-controller.yaml
+
+resources:
+  - manifests
+
+patches:
+  # Helm pre-install hook running `flux check --pre`, not needed
+  - target:
+      kind: Job
+      name: flux-flux-check
+    patch: |
+      $patch: delete
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        name: flux-flux-check
+  - target:
+      kind: ServiceAccount
+      name: flux-flux-check
+    patch: |
+      $patch: delete
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: flux-flux-check
+  # Grants impersonation to kustomize/helm-controller SAs, which are not installed
+  - target:
+      kind: ClusterRoleBinding
+      name: cluster-reconciler-impersonator
+    patch: |
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata:
+        name: cluster-reconciler-impersonator
+  - target:
+      kind: ClusterRole
+      name: cluster-reconciler-impersonator
+    patch: |
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata:
+        name: cluster-reconciler-impersonator
