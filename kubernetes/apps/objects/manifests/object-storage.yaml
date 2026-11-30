@@ -37,6 +37,16 @@ spec:
 
     volumeSizeLimitMB: 1024
 
+    persistence:
+      enabled: true
+      storageClassName: longhorn
+      mountPath: /data
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+
     podSecurityContext: &podSecurityContext
       runAsNonRoot: true
       runAsUser: 65535
