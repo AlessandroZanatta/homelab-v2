@@ -7,8 +7,8 @@ deployment:
   enabled: true
   # -- Deployment or DaemonSet
   kind: DaemonSet
-  # -- Additional deployment labels (e.g. for filtering deployment by custom labels)
-  labels:
+  # -- Additional Pod labels (e.g. for filtering Pod by custom labels)
+  podLabels:
     security.kalexlab.xyz/exposure: internet
   # Traefik downloads plugins only once at startup. If the network isn't ready
   # yet plugins are disabled, the crowdsec middleware becomes invalid and every

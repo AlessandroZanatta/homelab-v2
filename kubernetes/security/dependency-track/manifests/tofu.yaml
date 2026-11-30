@@ -4,6 +4,7 @@ kind: Terraform
 metadata:
   name: dependency-track
 spec:
+  approvePlan: auto
   interval: 1h
   path: ./kubernetes/security/dependency-track/tofu
   sourceRef:
