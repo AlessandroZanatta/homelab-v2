@@ -4,6 +4,7 @@ args:
   targets: dtrack
 
   dtrack-base-url: http://dependency-track-api-server.dependency-track:8080
+  dtrack-label-tag-matcher: '^(.*\.?kalexlab\.xyz\/.*|app\.kubernetes\.io\/(name|component|instance|managed-by|part-of))$'
 
 envVars:
   - name: SBOM_DTRACK_API_KEY
@@ -12,14 +13,12 @@ envVars:
         name: dependency-track-secret
         key: SBOM_DTRACK_API_KEY
 
-# TODO
-resources: {}
-#  requests:
-#    cpu: 100m
-#    memory: 100Mi
-#  limits:
-#    cpu: 500m
-#    memory: 1Gi
+resources:
+  requests:
+    cpu: 10m
+    memory: 300Mi
+  limits:
+    memory: 3Gi
 
 podSecurityContext:
   runAsNonRoot: true
@@ -36,5 +35,3 @@ securityContext:
   capabilities:
     drop:
       - ALL
-
-tolerations: []
