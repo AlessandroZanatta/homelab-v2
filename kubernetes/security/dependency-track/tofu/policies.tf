@@ -27,6 +27,7 @@ resource "dependencytrack_policy_condition" "exposed_epss_score" {
 
 resource "dependencytrack_policy_tag" "exposed_epss" {
   for_each = local.exposed_epss_severities
+  provider = dependencytrackv5
   policy   = dependencytrack_policy.exposed_epss[each.key].id
-  tag      = "security.kalexlab.xyz/exposure=internet"
+  tag      = urlencode("security.kalexlab.xyz/exposure=internet")
 }

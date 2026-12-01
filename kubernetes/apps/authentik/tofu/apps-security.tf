@@ -40,7 +40,7 @@ resource "authentik_property_mapping_provider_scope" "dependencytrack_role" {
 resource "authentik_application" "security_dependencytrack" {
   name              = "Dependency Track"
   slug              = "security-dependencytrack"
-  group             = var.application_groups["apps"]
+  group             = var.application_groups["security"]
   meta_launch_url   = "https://dtrack.kalexlab.xyz"
   meta_icon         = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/dependency-track.svg"
   protocol_provider = authentik_provider_oauth2.security_dependencytrack.id

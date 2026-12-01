@@ -4,4 +4,5 @@ application_groups = {
   dev        = "Development"
   infra      = "Infrastructure"
   monitoring = "Monitoring"
+  security   = "Security"
 }
