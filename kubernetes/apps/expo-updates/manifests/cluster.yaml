@@ -29,6 +29,12 @@ spec:
   storage:
     storageClass: longhorn
     size: 4Gi
+  resources:
+    requests:
+      cpu: 20m
+      memory: 100Mi
+    limits:
+      memory: 500Mi
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
