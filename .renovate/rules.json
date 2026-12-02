@@ -25,10 +25,7 @@
     },
     {
       "description": "Automerge Talos and Kubernetes updates only early on weekends",
-      "matchPackageNames": [
-        "siderolabs/talos",
-        "kubernetes/kubernetes"
-      ],
+      "matchPackageNames": ["siderolabs/talos", "kubernetes/kubernetes"],
       "schedule": ["at any time"],
       "rebaseWhen": "conflicted",
       "automerge": true,
@@ -96,6 +93,16 @@
       "description": "Keep kaneo api and web in one PR",
       "matchPackageNames": ["ghcr.io/usekaneo/**"],
       "groupName": "kaneo"
+    },
+    {
+      "description": "CNPG operator/barman plugin/postgres updates restart all databases, automerge only at night",
+      "matchPackageNames": [
+        "cloudnative-pg",
+        "plugin-barman-cloud",
+        "ghcr.io/cloudnative-pg/postgresql",
+        "ghcr.io/tensorchord/cloudnative-vectorchord"
+      ],
+      "automergeSchedule": ["after 1am and before 5am"]
     }
   ]
 }
