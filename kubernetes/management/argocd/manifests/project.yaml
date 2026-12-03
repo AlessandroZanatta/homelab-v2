@@ -153,6 +153,10 @@ spec:
       - kind: Secret
         name: sops-age-key
 
+      # Tofu Controller
+      - kind: Secret
+        name: terraform-runner*
+
       # Velero
       - group: velero.io
         kind: Backup
