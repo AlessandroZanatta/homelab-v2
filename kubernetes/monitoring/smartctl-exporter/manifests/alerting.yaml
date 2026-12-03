@@ -8,7 +8,7 @@ spec:
     - name: smartctl-exporter.rules
       rules:
         - alert: SmartDeviceTemperatureWarning
-          expr: '(avg_over_time(smartctl_device_temperature{temperature_type="current"} [5m]) unless on (instance, device) smartctl_device_temperature{temperature_type="drive_trip"}) > 60'
+          expr: '(avg_over_time(smartctl_device_temperature{temperature_type="current", device!~"nvme.*"} [5m]) unless on (instance, device) smartctl_device_temperature{temperature_type="drive_trip"}) > 60'
           for: 0m
           labels:
             severity: warning
@@ -17,13 +17,22 @@ spec:
             description: "Device temperature warning on {{ $labels.instance }} drive {{ $labels.device }} over 60°C\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
         - alert: SmartDeviceTemperatureCritical
-          expr: '(max_over_time(smartctl_device_temperature{temperature_type="current"} [5m]) unless on (instance, device) smartctl_device_temperature{temperature_type="drive_trip"}) > 70'
+          expr: '(max_over_time(smartctl_device_temperature{temperature_type="current", device!~"nvme.*"} [5m]) unless on (instance, device) smartctl_device_temperature{temperature_type="drive_trip"}) > 70'
           for: 0m
           labels:
             severity: critical
           annotations:
             summary: SMART device temperature critical (instance {{ $labels.instance }})
             description: "Device temperature critical on {{ $labels.instance }} drive {{ $labels.device }} over 70°C\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+        - alert: SmartNvmeTemperatureHigh
+          expr: 'avg_over_time(smartctl_device_temperature{temperature_type="current", device=~"nvme.*"} [5m]) > 80'
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: NVMe temperature high (instance {{ $labels.instance }})
+            description: "NVMe {{ $labels.device }} on {{ $labels.instance }} over 80°C for 5m\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
         - alert: SmartDeviceTemperatureOverTripValue
           expr: 'max_over_time(smartctl_device_temperature{temperature_type="current"} [10m]) >= on(device, instance) smartctl_device_temperature{temperature_type="drive_trip"}'
@@ -78,3 +87,32 @@ spec:
           annotations:
             summary: SMART Wearout Indicator (instance {{ $labels.instance }})
             description: "Device is wearing out on {{ $labels.instance }} drive {{ $labels.device }})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+    - name: nvme-hwmon.rules
+      rules:
+        - alert: NvmeTemperatureNearingWarning
+          expr: 'node_hwmon_temp_celsius{chip=~"nvme.*", sensor="temp1"} >= on (instance, chip, sensor) (node_hwmon_temp_max_celsius{chip=~"nvme.*", sensor="temp1"} < 200) - 5'
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: NVMe temperature nearing warning threshold (instance {{ $labels.instance }})
+            description: "NVMe {{ $labels.chip }} on {{ $labels.instance }} is within 5°C of its warning temperature\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+        - alert: NvmeTemperatureOverWarning
+          expr: 'node_hwmon_temp_celsius{chip=~"nvme.*", sensor="temp1"} >= on (instance, chip, sensor) (node_hwmon_temp_max_celsius{chip=~"nvme.*", sensor="temp1"} < 200)'
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: NVMe temperature over warning threshold (instance {{ $labels.instance }})
+            description: "NVMe {{ $labels.chip }} on {{ $labels.instance }} is at or above its warning temperature and may be throttling\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+        - alert: NvmeTemperatureCritical
+          expr: 'node_hwmon_temp_celsius{chip=~"nvme.*", sensor="temp1"} >= on (instance, chip, sensor) (node_hwmon_temp_crit_celsius{chip=~"nvme.*", sensor="temp1"} < 200)'
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: NVMe temperature critical (instance {{ $labels.instance }})
+            description: "NVMe {{ $labels.chip }} on {{ $labels.instance }} reached its critical temperature\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
