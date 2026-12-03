@@ -4,7 +4,7 @@ kind: Seaweed
 metadata:
   name: backups
 spec:
-  image: docker.io/chrislusf/seaweedfs:4.55
+  image: docker.io/chrislusf/seaweedfs:4.56
 
   # TODO: add limits to all pods
 
