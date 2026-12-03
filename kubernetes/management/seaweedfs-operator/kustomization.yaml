@@ -10,7 +10,7 @@ helmGlobals:
 helmCharts:
   - name: seaweedfs-operator
     repo: https://seaweedfs.github.io/seaweedfs-operator/
-    version: 0.1.49
+    version: 0.2.1
     releaseName: seaweedfs-operator
     namespace: seaweedfs-operator
     valuesFile: values/seaweedfs-operator.yaml
