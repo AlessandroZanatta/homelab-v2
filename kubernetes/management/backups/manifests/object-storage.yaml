@@ -31,6 +31,8 @@ spec:
     extraArgs:
       # persist raft state on the PVC, default is /tmp (emptyDir)
       - -mdir=/data
+      # vacuum at 10% threshold, not 30% (default)
+      - -garbageThreshold=0.1
 
     initContainers:
       - name: fix-perms

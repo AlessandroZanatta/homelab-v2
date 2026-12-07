@@ -8,8 +8,8 @@ locals {
     t.name => t.stringData
   }
 
-  storage_box_password = local.templates["hetzner-backup"].storage_box_password
-  subaccount_password  = local.templates["hetzner-backup"].subaccount_password
+  storage_box_password = local.templates["offsite-backup"].storage_box_password
+  subaccount_password  = local.templates["offsite-backup"].subaccount_password
 }
 
 resource "hcloud_storage_box" "homelab_backup" {
@@ -27,7 +27,7 @@ resource "hcloud_storage_box" "homelab_backup" {
   }
 
   snapshot_plan = {
-    max_snapshots = 10 # 10 is the most snapshots given for bx11
+    max_snapshots = 4 # 10 is the most snapshots given for bx11
     hour          = 3
     minute        = 0
     day_of_week   = 1
