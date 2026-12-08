@@ -1,0 +1,38 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: manga
+spec:
+  commonName: manga.kalexlab.xyz
+  secretName: manga-ingress-certificate
+  dnsNames:
+    - manga.kalexlab.xyz
+    - get.manga.kalexlab.xyz
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: manga
+  annotations:
+    external-dns.kubernetes.io/target: 10.20.0.20
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`manga.kalexlab.xyz`)
+      services:
+        - name: komga
+          port: http
+    - kind: Rule
+      match: Host(`get.manga.kalexlab.xyz`)
+      services:
+        - name: rensaio
+          port: http
+  tls:
+    secretName: manga-ingress-certificate

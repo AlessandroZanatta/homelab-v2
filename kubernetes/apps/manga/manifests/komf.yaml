@@ -1,0 +1,114 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: komf
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8085
+      targetPort: http
+      protocol: TCP
+  selector:
+    kalexlab.xyz/app: manga
+    kalexlab.xyz/component: komf
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: komf
+  labels:
+    kalexlab.xyz/app: manga
+    kalexlab.xyz/component: komf
+spec:
+  serviceName: komf
+  replicas: 1
+  selector:
+    matchLabels:
+      kalexlab.xyz/app: manga
+      kalexlab.xyz/component: komf
+  minReadySeconds: 5
+  template:
+    metadata:
+      labels:
+        kalexlab.xyz/app: manga
+        kalexlab.xyz/component: komf
+        kalexlab.xyz/monitoring: "true"
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: komf
+          image: docker.io/sndxr/komf:2.1.0
+          imagePullPolicy: Always
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8085
+              protocol: TCP
+          env:
+            - name: KOMF_LOG_LEVEL
+              value: INFO
+            - name: JAVA_TOOL_OPTIONS
+              value: -Xmx512m
+          envFrom:
+            - secretRef:
+                name: komf-secrets
+          # TODO
+          # resources:
+          #   requests:
+          #     memory: 256Mi
+          #     cpu: 10m
+          #   limits:
+          #     memory: 768Mi
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            failureThreshold: 3
+            periodSeconds: 30
+            initialDelaySeconds: 30
+          volumeMounts:
+            - mountPath: /config
+              name: komf-config-pvc
+            - mountPath: /config/application.yml
+              subPath: application.yml
+              name: komf-conf
+            - mountPath: /tmp
+              name: tmp
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      volumes:
+        - name: komf-conf
+          configMap:
+            name: komf-conf
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        runAsGroup: 65535
+        fsGroup: 65535
+        fsGroupChangePolicy: "OnRootMismatch"
+        seccompProfile:
+          type: RuntimeDefault
+  volumeClaimTemplates:
+    - metadata:
+        name: komf-config-pvc
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: longhorn
+        resources:
+          requests:
+            storage: 1Gi

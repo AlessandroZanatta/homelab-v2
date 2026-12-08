@@ -1,0 +1,125 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rensaio
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 9833
+      targetPort: http
+      protocol: TCP
+  selector:
+    kalexlab.xyz/app: manga
+    kalexlab.xyz/component: rensaio
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rensaio
+  labels:
+    kalexlab.xyz/app: manga
+    kalexlab.xyz/component: rensaio
+spec:
+  serviceName: rensaio
+  replicas: 1
+  selector:
+    matchLabels:
+      kalexlab.xyz/app: manga
+      kalexlab.xyz/component: rensaio
+  minReadySeconds: 5
+  template:
+    metadata:
+      labels:
+        kalexlab.xyz/app: manga
+        kalexlab.xyz/component: rensaio
+        kalexlab.xyz/monitoring: "true"
+        egress.kalexlab.xyz/use: flaresolverr
+        egress.kalexlab.xyz/policy: vpn
+        sso.kalexlab.xyz/idp: authentik
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: rensaio
+          # TODO: check on this, or open a PR to add tagged releases?
+          image: docker.io/maxpiva/rensaio:latest
+          imagePullPolicy: Always
+          args:
+            - /bin/sh
+            - -c
+            - |
+              case "$(uname -m)" in
+                aarch64) ikvm=linux-arm64 ;;
+                *)       ikvm=linux-x64 ;;
+              esac
+              export LD_LIBRARY_PATH="/app/ikvm/${ikvm}/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              umask 022
+              exec xvfb-run --auto-servernum /app/RensaioBackend
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 9833
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: rensaio-conf
+            - secretRef:
+                name: rensaio-secrets
+          # TODO
+          # resources:
+          #   requests:
+          #     memory: 400Mi
+          #     cpu: 10m
+          #   limits:
+          #     memory: 2Gi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            failureThreshold: 3
+            periodSeconds: 30
+          volumeMounts:
+            - mountPath: /series
+              name: manga-data-pvc
+            - mountPath: /config
+              name: rensaio-config-pvc
+            - mountPath: /tmp
+              name: tmp
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      volumes:
+        - name: manga-data-pvc
+          persistentVolumeClaim:
+            claimName: manga-data-pvc
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        runAsGroup: 65535
+        fsGroup: 65535
+        fsGroupChangePolicy: "OnRootMismatch"
+        seccompProfile:
+          type: RuntimeDefault
+  volumeClaimTemplates:
+    - metadata:
+        name: rensaio-config-pvc
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: longhorn
+        resources:
+          requests:
+            storage: 3Gi

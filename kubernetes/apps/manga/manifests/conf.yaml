@@ -1,0 +1,76 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rensaio-conf
+data:
+  RENSAIO_DATADIR: /config
+  RENSAIO_STORAGEDIR: /series
+  Oidc__Enabled: "true"
+  Oidc__Issuer: https://auth.kalexlab.xyz/application/o/apps-rensaio/
+  Oidc__ClientId: apps-rensaio
+  Oidc__ButtonLabel: Login with Authentik
+  Oidc__Scopes: openid profile email
+  Oidc__AdminGroup: infra
+  Oidc__AutoRegister: "true"
+  Oidc__HidePasswordLogin: "true"
+  Oidc__AutoRedirect: "true"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: komga-conf
+data:
+  JAVA_TOOL_OPTIONS: -Xmx2g
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: komf-conf
+data:
+  application.yml: |
+    komga:
+      baseUri: http://komga:25600
+      eventListener:
+        enabled: true
+        metadataLibraryFilter: []
+        metadataSeriesExcludeFilter: []
+        notificationsLibraryFilter: []
+      metadataUpdate:
+        default:
+          libraryType: MANGA
+          updateModes: [ API ]          # /data is read-only in Komga
+          aggregate: true
+          mergeTags: true
+          mergeGenres: true
+          bookCovers: false             # chapter files: no per-volume match possible
+          seriesCovers: true
+          overrideExistingCovers: true
+          postProcessing:
+            seriesTitle: false          # Rensaio owns the series name
+            alternativeSeriesTitles: true
+            alternativeSeriesTitleLanguages: [ en, ja, ja-ro ]
+            orderBooks: false
+            scoreTagName: score
+
+    metadataProviders:
+      defaultProviders:
+        aniList:
+          priority: 10
+          enabled: true
+          mediaType: MANGA
+          tagsScoreThreshold: 60
+          tagsSizeLimit: 15
+        mangaDex:
+          priority: 20
+          enabled: true
+          coverLanguages: [ ja, en ]
+        mangaUpdates:
+          priority: 30
+          enabled: true
+          mediaType: MANGA
+          authorRoles: [ WRITER ]
+          artistRoles: [ PENCILLER, INKER, COLORIST, LETTERER, COVER ]
+
+    server:
+      port: 8085
