@@ -65,15 +65,13 @@ spec:
             httpGet:
               path: /
               port: http
-            initialDelaySeconds: 90
-            periodSeconds: 10
+            periodSeconds: 30
           livenessProbe:
             httpGet:
               path: /
               port: http
             failureThreshold: 3
             periodSeconds: 30
-            initialDelaySeconds: 90
           volumeMounts:
             - mountPath: /data
               name: manga-data-pvc
@@ -113,4 +111,4 @@ spec:
         storageClassName: longhorn
         resources:
           requests:
-            storage: 100Mi
+            storage: 1Gi
