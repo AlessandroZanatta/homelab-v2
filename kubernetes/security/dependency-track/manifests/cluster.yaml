@@ -28,7 +28,7 @@ spec:
   instances: 1
   storage:
     storageClass: longhorn
-    size: 10Gi
+    size: 20Gi
   resources:
     requests:
       cpu: 20m
