@@ -23,7 +23,7 @@ terraform {
   required_providers {
     dependencytrack = {
       source  = "SolarFactories/dependencytrack"
-      version = "1.27.0"
+      version = "1.28.0"
     }
     # Only for vuln data sources, SolarFactories lacks them (issue #252)
     #   ref: https://github.com/SolarFactories/terraform-provider-dependencytrack/issues/252
