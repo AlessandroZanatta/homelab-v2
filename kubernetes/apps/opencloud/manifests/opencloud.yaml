@@ -51,7 +51,7 @@ spec:
       restartPolicy: Always
       containers:
         - name: opencloud
-          image: "docker.io/opencloudeu/opencloud:9.1.1"
+          image: "docker.io/opencloudeu/opencloud:9.1.2"
           imagePullPolicy: Always
           command:
             - opencloud
