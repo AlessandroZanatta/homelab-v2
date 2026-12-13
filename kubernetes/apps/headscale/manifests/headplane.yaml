@@ -43,7 +43,7 @@ spec:
       restartPolicy: Always
       containers:
         - name: headplane
-          image: ghcr.io/tale/headplane:0.8.2
+          image: ghcr.io/tale/headplane:0.8.3
           imagePullPolicy: Always
           securityContext:
             readOnlyRootFilesystem: true
