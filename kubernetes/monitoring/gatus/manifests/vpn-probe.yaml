@@ -24,7 +24,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: probe
-              image: docker.io/curlimages/curl:8.23.0
+              image: docker.io/curlimages/curl:8.24.0
               imagePullPolicy: IfNotPresent
               command: ["sh", "/scripts/probe.sh"]
               envFrom:
