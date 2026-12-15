@@ -57,10 +57,10 @@ spec:
                 name: komga-conf
           resources:
             requests:
-              memory: 600Mi
-              cpu: 10m
+              memory: 1Gi
+              cpu: 1m
             limits:
-              memory: 2Gi
+              memory: 3Gi
           readinessProbe:
             httpGet:
               path: /

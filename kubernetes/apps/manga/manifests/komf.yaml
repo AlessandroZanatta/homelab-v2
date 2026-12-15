@@ -59,13 +59,12 @@ spec:
           envFrom:
             - secretRef:
                 name: komf-secrets
-          # TODO
-          # resources:
-          #   requests:
-          #     memory: 256Mi
-          #     cpu: 10m
-          #   limits:
-          #     memory: 768Mi
+          resources:
+            requests:
+              memory: 300Mi
+              cpu: 1m
+            limits:
+              memory: 1Gi
           readinessProbe:
             tcpSocket:
               port: http
