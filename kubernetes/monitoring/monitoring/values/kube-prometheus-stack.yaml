@@ -127,6 +127,13 @@ prometheus:
     ##
     externalUrl: "https://prometheus.kalexlab.xyz"
 
+    resources:
+      requests:
+        cpu: 200m
+        memory: 3Gi
+      limits:
+        memory: 5Gi
+
     storageSpec:
       volumeClaimTemplate:
         metadata:
