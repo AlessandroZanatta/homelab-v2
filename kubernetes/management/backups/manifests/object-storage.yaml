@@ -36,7 +36,7 @@ spec:
 
     initContainers:
       - name: fix-perms
-        image: docker.io/library/alpine:3.25.0
+        image: docker.io/library/alpine:3.25.1
         command: &fixPermsCommand
           - sh
           - -c
@@ -105,7 +105,7 @@ spec:
 
     initContainers:
       - name: fix-perms
-        image: docker.io/library/alpine:3.25.0
+        image: docker.io/library/alpine:3.25.1
         command: *fixPermsCommand
         securityContext: *fixPermsSecurityContext
         volumeMounts:
@@ -142,7 +142,7 @@ spec:
 
     initContainers:
       - name: fix-perms
-        image: docker.io/library/alpine:3.25.0
+        image: docker.io/library/alpine:3.25.1
         command: *fixPermsCommand
         securityContext: *fixPermsSecurityContext
         volumeMounts:
