@@ -53,6 +53,16 @@ configMaps:
                 pvc.k8s.mariadb.com/role: storage
             action:
               type: skip
+          - conditions:
+              pvcLabels:
+                app.kubernetes.io/name: prometheus
+            action:
+              type: skip
+          - conditions:
+              pvcLabels:
+                app.kubernetes.io/name: loki
+            action:
+              type: skip
 
 schedules:
   daily:
