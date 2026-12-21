@@ -21,7 +21,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: notify
-              image: docker.io/library/python:3.15.2-alpine
+              image: docker.io/library/python:3.15.3-alpine
               imagePullPolicy: Always
               args:
                 - python
