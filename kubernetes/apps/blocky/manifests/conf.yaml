@@ -17,14 +17,17 @@ data:
         # accepted: blocking, failOnError, fast
         # default: blocking
         strategy: blocking
+      # Follow order for upstream servers
+      strategy: strict
       groups:
         # these external DNS resolvers will be used. Blocky picks 2 random resolvers from the list for each query
         # format for resolver: [net:]host[:port][/path][#commonname]. net could be empty (default, shortcut for tcp+udp), tcp+udp, tcp-tls, https (DoH) or quic (DoQ). If port is empty, default port will be used (53 for tcp+udp, 853 for tcp-tls and quic, 443 for https (DoH))
         # alternative format: DNS Stamp (sdns://...) - compact format that encodes all parameters including optional certificate hashes for automatic certificate pinning
         # this configuration is mandatory, please define at least one external DNS resolver
         default:
-          - https://dns.quad9.net/dns-query
-          - tcp-tls:dns.quad9.net
+          - https://dns10.quad9.net/dns-query
+          # Add a secondary upstream so that a maintenance on Quad9 doesn't break DNS for the entire LAN
+          - https://unfiltered.joindns4.eu/dns-query
 
     # optional: Determines how blocky will create outgoing connections. This impacts both upstreams, and lists.
     # accepted: dual, v4, v6
@@ -85,7 +88,8 @@ data:
       # refused: return REFUSED as return code, for every query type. Note that stub resolvers commonly treat REFUSED
       #   as a server failure and fall back to another configured DNS server, which bypasses blocking.
       # comma separated list of destination IP addresses (for example: 192.100.100.15, 2001:0db8:85a3:08d3:1319:8a2e:0370:7344). Should contain ipv4 and ipv6 to cover all query types. Useful with running web server on this address to display the "blocked" page.
-      blockType: zeroIp
+      # zeroIp results in dnsmasq on the router logging DNS-rebinding warnings, switch to nxDomain
+      blockType: nxDomain
       # optional: TTL for answers to blocked domains
       # default: 6h
       blockTTL: 1m
@@ -125,8 +129,8 @@ data:
     # optional: use these DNS servers to resolve denylist urls and upstream DNS servers. It is useful if no system DNS resolver is configured, and/or to encrypt the bootstrap queries.
     # If not set, the operating system resolver (/etc/resolv.conf on Linux) is used.
     bootstrapDns:
-      - tcp+udp:9.9.9.9
-      - tcp+udp:149.112.112.112
+      - tcp+udp:9.9.9.10
+      - tcp+udp:86.54.11.100
 
     # optional: DNS rebinding protection. When enabled, answers from the general
     # upstreams containing private, loopback, link-local or unspecified IPs are

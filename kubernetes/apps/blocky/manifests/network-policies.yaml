@@ -88,8 +88,10 @@ spec:
   egress:
     # Bootstrap DNS
     - toCIDR:
-        - 9.9.9.9/32
-        - 149.112.112.112/32
+        - 9.9.9.10/32
+        - 149.112.112.10/32
+        - 86.54.11.100/32
+        - 86.54.11.200/32
       toPorts:
         - ports:
             - port: "53"
@@ -99,10 +101,12 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # dns.quad9.net: DoH and DoT
+    # dns10.quad9.net and unfiltered.joindns4.eu: DoH and DoT
     - toCIDR:
-        - 9.9.9.9/32
-        - 149.112.112.112/32
+        - 9.9.9.10/32
+        - 149.112.112.10/32
+        - 86.54.11.100/32
+        - 86.54.11.200/32
       toPorts:
         - ports:
             - port: "443"
