@@ -9,8 +9,6 @@ deschedulingInterval: 5m
 
 deschedulerPolicy:
   nodeSelector: "balance.kalexlab.xyz/pool=default"
-  metricsProviders:
-    - source: KubernetesMetrics
   profiles:
     - name: default
       pluginConfig:
@@ -55,8 +53,6 @@ deschedulerPolicy:
           args:
             evictionLimits:
               node: 5
-            metricsUtilization:
-              source: KubernetesMetrics
             useDeviationThresholds: true
             thresholds:
               cpu: 15
