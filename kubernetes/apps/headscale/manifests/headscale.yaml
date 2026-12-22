@@ -70,7 +70,7 @@ spec:
       restartPolicy: Always
       containers:
         - name: headscale
-          image: ghcr.io/juanfont/headscale:v0.29.8
+          image: ghcr.io/juanfont/headscale:v0.29.9
           command:
             - headscale
             - serve
