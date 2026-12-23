@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: generic-device-plugin
-          image: docker.io/squat/generic-device-plugin:0.2.0
+          image: docker.io/squat/generic-device-plugin:0.3.0
           args:
             - --device
             - |
