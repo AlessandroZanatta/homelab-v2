@@ -20,7 +20,7 @@ data:
       dsn: https://ffc5c4c4bc354811bd9cd09e0cfb4d4e@glitchtip.kalexlab.xyz/2
       environment: production
     flaresolverr:
-      url: http://flaresolverr.flaresolverr.svc.cluster.local:8191
+      url: http://flaresolverr-direct.flaresolverr.svc.cluster.local:8191
       timeout_seconds: 300
     auth:
       base_url: https://anime.kalexlab.xyz/api/auth

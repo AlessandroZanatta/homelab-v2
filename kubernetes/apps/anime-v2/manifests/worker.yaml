@@ -19,8 +19,7 @@ spec:
         kalexlab.xyz/app: anime-v2
         kalexlab.xyz/component: worker
         kalexlab.xyz/monitoring: "true"
-        egress.kalexlab.xyz/policy: vpn
-        egress.kalexlab.xyz/use: flaresolverr
+        egress.kalexlab.xyz/use: flaresolverr-direct
     spec:
       restartPolicy: Always
       imagePullSecrets:

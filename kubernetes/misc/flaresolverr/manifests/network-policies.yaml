@@ -86,3 +86,61 @@ spec:
         - ports:
             - port: http
               protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: flaresolverr-direct
+spec:
+  podSelector:
+    matchLabels:
+      kalexlab.xyz/app: flaresolverr
+      kalexlab.xyz/component: flaresolverr-direct
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: allow-flaresolverr-direct-users
+spec:
+  endpointSelector:
+    matchLabels:
+      io.kubernetes.pod.namespace: flaresolverr
+      kalexlab.xyz/app: flaresolverr
+      kalexlab.xyz/component: flaresolverr-direct
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            egress.kalexlab.xyz/use: flaresolverr-direct
+      toPorts:
+        - ports:
+            - port: http
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: flaresolverr-direct-users-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      egress.kalexlab.xyz/use: flaresolverr-direct
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: flaresolverr
+            kalexlab.xyz/app: flaresolverr
+            kalexlab.xyz/component: flaresolverr-direct
+      toPorts:
+        - ports:
+            - port: http
+              protocol: TCP

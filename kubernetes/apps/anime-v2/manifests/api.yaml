@@ -43,7 +43,7 @@ spec:
         kalexlab.xyz/monitoring: "true"
         sso.kalexlab.xyz/idp: authentik
         # Provider search
-        egress.kalexlab.xyz/use: flaresolverr
+        egress.kalexlab.xyz/use: flaresolverr-direct
     spec:
       restartPolicy: Always
       imagePullSecrets:
